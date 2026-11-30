@@ -23,6 +23,7 @@ RUN pip install --no-cache-dir -r requirements.lock
 # 可选: 预下载重排序模型到镜像（HF_HUB_OFFLINE 在运行时由 main.py 强制开启，
 # 模型必须在本地缓存中存在；此处构建期联网下载一次）
 ARG PRELOAD_MODELS=false
+RUN mkdir -p /root/.cache/huggingface
 RUN if [ "$PRELOAD_MODELS" = "true" ]; then \
         python -c "from sentence_transformers import CrossEncoder; CrossEncoder('BAAI/bge-reranker-v2-m3')"; \
     fi
@@ -41,10 +42,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends nodejs npm \
     && rm -rf /var/lib/apt/lists/*
 
-# 从 builder 阶段复制已安装的依赖与可选模型缓存
+# 从 builder 阶段复制已安装的依赖
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
-COPY --from=builder /root/.cache/huggingface /root/.cache/huggingface
 
 # 应用代码（.dockerignore 已排除 .venv/data/logs/front/node_modules）
 COPY . .
@@ -53,9 +53,14 @@ COPY . .
 RUN useradd --create-home --uid 1000 appuser \
     && mkdir -p /app/data /app/logs /app/media \
     && chown -R appuser:appuser /app
+
+# 模型缓存放到应用用户可访问的目录；未预下载时目录为空，但不会阻塞镜像构建
+COPY --from=builder /root/.cache/huggingface /home/appuser/.cache/huggingface
+RUN chown -R appuser:appuser /home/appuser/.cache
 USER appuser
 
-ENV HF_HUB_OFFLINE=1 \
+ENV HF_HOME=/home/appuser/.cache/huggingface \
+    HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
     PORT=8000
 

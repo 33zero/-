@@ -224,7 +224,7 @@ npm run dev
 ```bash
 cp .env.example .env          # 配置全部环境变量（JWT_SECRET 必填强随机值）
 docker compose up -d --build
-# 前端 http://localhost/（nginx 反代 /api，SSE 已禁用缓冲）
+# 前端 http://localhost/（默认 HTTP；放入 ./certs/fullchain.pem 和 privkey.pem 后自动切换 HTTPS）
 # 健康检查: GET /health（存活） /ready（就绪，含 MySQL/Redis 连通探测） /metrics（Prometheus）
 ```
 
@@ -235,7 +235,8 @@ docker compose up -d --build
   .venv/Scripts/python.exe -m alembic revision --autogenerate -m "描述"
   .venv/Scripts/python.exe -m alembic upgrade head
   ```
-- **重排序模型**：容器内需可访问本地模型缓存（默认 `HF_HUB_OFFLINE=1`）。把本机 `~/.cache/huggingface` 拷到 `./huggingface_cache/`（或设置 `HF_CACHE_DIR`），或在构建时 `docker build --build-arg PRELOAD_MODELS=true .`
+- **重排序模型**：模型缓存保存在 Docker 命名卷 `hf_cache`（默认 `HF_HUB_OFFLINE=1`），或在构建时使用 `docker build --build-arg PRELOAD_MODELS=true .` 预下载
+- **HTTPS**：默认使用 HTTP；把证书放到 `./certs/fullchain.pem` 和 `./certs/privkey.pem` 后重新启动前端容器，会自动切换为 HTTPS
 - **端口**：`8000` 仅为本机调试暴露，外部流量统一走前端 nginx（80）
 - **单进程部署**：多 worker/多实例前需先完成 Redis 化限流、scheduler 去重与 ChromaDB 多进程写冲突改造（见已知限制）
 - **监控**：`/metrics` 暴露 Prometheus 指标（HTTP 计数/耗时）；`/ready` 就绪探针检查后台初始化 + MySQL/Redis 连通性
