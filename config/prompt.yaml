@@ -1,0 +1,21 @@
+# Prompt 模板路径映射
+#
+# 每个键都必须指向 prompts/ 下真实存在的文件，且必须有代码通过
+# load_prompt() / format_prompt() 引用——两者缺一即应删除：
+#   * 指向不存在的文件：prompt_loader.py 只在被调用时才抛错，属于埋雷，
+#     不是"预留"。原先 6 个键（rag_summarize/autocomplete/write_assistant/
+#     review_question/report/reorder）就属于此类，已清理。
+#   * 无人引用：留着会让"有 13 个提示词"的错觉传下去（README 曾据此写错）。
+# 当前实际调用点共 6 处，见下表注释。
+prompts:
+  main: "prompts/main_prompt.txt"                       # routers/chat.py:508
+  session_title: "prompts/session_title_prompt.txt"     # services/chat_service.py:202
+  # 混合路由
+  classify_complexity: "prompts/classify_complexity.txt"  # ai_service/query_classifier.py:187
+  plan_generation: "prompts/plan_generation.txt"          # ai_service/plan_execute_agent.py:183
+  plan_synthesize: "prompts/plan_synthesize.txt"          # ai_service/plan_execute_agent.py:714
+  # Reflection 反思机制（L1 综合后自检，设计文档：AI对话Reflection反思机制设计方案.md）
+  reflection_critique: "prompts/reflection_critique.txt"  # ai_service/reflection.py:86
+  # 预留：文件已存在，当前无调用方（services/note_service.py 的
+  # _auto_tag_and_review 尚未接入提示词，自动打标走的是别的路径）
+  auto_tag: "prompts/auto_tag_prompt.txt"

@@ -1,0 +1,625 @@
+/* ========== 字体引入 ========== */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========== 亮色主题（默认） ========== */
+:root {
+  /* 字体体系 */
+  --font-heading: 'Noto Serif SC', serif;
+  --font-body: 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* 颜色体系 — 蓝色简约科技风（与登录页统一） */
+  --color-bg: #f0f5ff;
+  --color-card: #ffffff;
+  --color-text: #1a2a4a;
+  --color-text-secondary: #5a6a8a;
+  --color-text-tertiary: #9aa8c2;
+  --color-border: #d4dff0;
+  --color-accent: #1677ff;
+  --color-accent-bg: #e8f0fe;
+  --color-danger: #e05555;
+  --color-danger-bg: #fef0f0;
+  --color-success: #346538;
+  --color-success-bg: #e6f4e6;
+  --color-warning: #b08800;
+  --color-warning-bg: #fff8e1;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* 阴影 — 淡蓝色柔影 */
+  --shadow-card: 0 2px 8px rgba(22, 119, 255, 0.06);
+  --shadow-card-hover: 0 6px 20px rgba(22, 119, 255, 0.12);
+
+  /* ===== v2 主页布局重构补充（缺失变量，此前被引用但未定义）===== */
+  --color-gradient-bg: var(--color-bg);           /* 替代原渐变背景 */
+  --color-sidebar-bg: rgba(255, 255, 255, 0.85);  /* 侧边栏毛玻璃背景 */
+  --color-on-accent: #ffffff;                      /* 强调色上的文字色 */
+  --color-accent-hover: #0d5bd6;                   /* 强调色悬停态 */
+  --color-surface-alt: #f5f8fc;                    /* 次级表面色 */
+  --color-surface: #ffffff;                        /* 表面色（NoteEditor 工具栏等引用） */
+
+  /* 装饰色（低透明度，弱化浮动装饰块） */
+  --color-decor-1: rgba(22, 119, 255, 0.03);
+  --color-decor-2: rgba(22, 119, 255, 0.02);
+  --color-decor-3: rgba(22, 119, 255, 0.02);
+
+  /* 阴影体系（更轻） */
+  --shadow-accent-sm: 0 1px 3px rgba(22, 119, 255, 0.08);
+  --shadow-accent-md: 0 2px 8px rgba(22, 119, 255, 0.10);
+  --shadow-accent-lg: 0 4px 16px rgba(22, 119, 255, 0.12);
+  /* 弹窗阴影（ConfirmDialog / Sessions 弹窗此前引用但未定义） */
+  --shadow-dialog: 0 8px 24px rgba(15, 23, 36, 0.16);
+
+  /* 面板分隔线 */
+  --color-panel-border: #e8edf5;
+
+  /* 顶部导航栏专用 */
+  --color-topbar-bg: rgba(255, 255, 255, 0.92);
+  --color-topbar-border: #e8edf5;
+  --color-search-bg: #f0f4f8;
+  --color-search-border: #d4dff0;
+  --color-search-focus-border: var(--color-accent);
+
+  /* AI 助手浮层专用 — 小云云海蓝色主题 */
+  --color-assistant-bg: #ffffff;
+  --color-assistant-border: #dce8f8;
+  --color-assistant-shadow: 0 8px 32px rgba(74, 158, 255, 0.10);
+  --color-assistant-user-bubble: #e8f0fe;
+  --color-assistant-ai-bubble: linear-gradient(135deg, #f0f6ff 0%, #f8fbff 100%);
+  --color-assistant-ai-bubble-border: #c8ddf8;
+
+  /* 浮层顶部/底部海蓝区域专用 */
+  --color-assistant-header-bg: linear-gradient(135deg, #4a9eff 0%, #789597 100%);
+  --color-assistant-header-text: #ffffff;
+  --color-assistant-header-text-secondary: rgba(255, 255, 255, 0.8);
+  --color-assistant-header-border: rgba(255, 255, 255, 0.2);
+  --color-assistant-input-bg: linear-gradient(135deg, #4a9eff 0%, #3a8ae8 100%);
+
+  /* 笔记格式徽章 */
+  --color-badge-md-bg: #e8f5e9;
+  --color-badge-md-text: #2e7d32;
+  --color-badge-txt-bg: #e3f2fd;
+  --color-badge-txt-text: #1565c0;
+
+  /* 快捷操作按钮（海蓝色系，与小云云海报统一） */
+  --color-quick-action-bg: #eef4ff;
+  --color-quick-action-text: #2b7de9;
+  --color-quick-action-border: #c5dcff;
+
+  /* 笔记页三栏专用（分类标签 / 数量徽标 / 树选中态） */
+  --color-tag-bg: #e6f4f0;
+  --color-tag-text: #1a7a5a;
+  --color-count-badge-bg: #eef1f6;
+  --color-count-badge-text: #5a6a8a;
+  --color-tree-selected: #e8f0fe;
+}
+
+/* ========== 暗色主题 ========== */
+.dark {
+  --color-bg: #0f1724;
+  --color-card: #1a2436;
+  --color-text: #e0e8f5;
+  --color-text-secondary: #8a9ab8;
+  --color-text-tertiary: #556680;
+  --color-border: #2a3a54;
+  --color-accent: #4a9eff;
+  --color-accent-bg: #1a2e4a;
+  --color-danger: #e05555;
+  --color-danger-bg: #3a1a1a;
+  --color-success: #5cb85c;
+  --color-success-bg: #1a3a1a;
+  --color-warning: #f0c040;
+  --color-warning-bg: #3a3010;
+
+  --shadow-card: 0 2px 8px rgba(74, 158, 255, 0.08);
+  --shadow-card-hover: 0 6px 20px rgba(74, 158, 255, 0.15);
+
+  /* ===== v2 主页布局重构补充（暗色） ===== */
+  --color-gradient-bg: var(--color-bg);
+  --color-sidebar-bg: rgba(26, 36, 54, 0.9);
+  --color-on-accent: #ffffff;
+  --color-accent-hover: #6db3ff;
+  --color-surface-alt: #1e2d45;
+  --color-surface: #1a2436;
+  --color-panel-border: #2a3a54;
+  --color-decor-1: rgba(74, 158, 255, 0.04);
+  --color-decor-2: rgba(74, 158, 255, 0.03);
+  --color-decor-3: rgba(74, 158, 255, 0.03);
+  --shadow-accent-sm: 0 1px 3px rgba(74, 158, 255, 0.10);
+  --shadow-accent-md: 0 2px 8px rgba(74, 158, 255, 0.12);
+  --shadow-accent-lg: 0 4px 16px rgba(74, 158, 255, 0.15);
+  --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --color-topbar-bg: rgba(15, 23, 36, 0.95);
+  --color-topbar-border: #2a3a54;
+  --color-search-bg: #1a2436;
+  --color-search-border: #2a3a54;
+  --color-assistant-bg: #1a2436;
+  --color-assistant-border: #2a3a54;
+  --color-assistant-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --color-assistant-user-bubble: #1a2e4a;
+  --color-assistant-ai-bubble: #1e2d45;
+  --color-badge-md-bg: #1b3a2a;
+  --color-badge-md-text: #66bb6a;
+  --color-badge-txt-bg: #1a2744;
+  --color-badge-txt-text: #64b5f6;
+  --color-quick-action-bg: #1a2e3e;
+  --color-quick-action-text: #6db3ff;
+  --color-quick-action-border: #2a4a6a;
+  --color-tag-bg: #1a2e2a;
+  --color-tag-text: #66bb6a;
+  --color-count-badge-bg: #243248;
+  --color-count-badge-text: #8a9ab8;
+  --color-tree-selected: #1a2e4a;
+
+  /* AI 助手浮层专用 — 暗色海蓝主题 */
+  --color-assistant-ai-bubble: linear-gradient(135deg, #1a2d45 0%, #1e4950 100%);
+  --color-assistant-ai-bubble-border: #2a4a6a;
+
+  /* 暗色浮层顶部/底部海蓝区域 */
+  --color-assistant-header-bg: linear-gradient(135deg, #1a3a5c 0%, #223e79 100%);
+  --color-assistant-header-text: #e0e8f5;
+  --color-assistant-header-text-secondary: rgba(224, 232, 245, 0.7);
+  --color-assistant-header-border: rgba(255, 255, 255, 0.1);
+  --color-assistant-input-bg: linear-gradient(135deg, #1a5a5c 0%, #152d4a 100%);
+}
+
+/* ========== 全局样式 ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* ========== 标题字体 ========== */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* ========== 代码块 ========== */
+code, pre {
+  font-family: var(--font-mono);
+}
+
+/* ========== Tiptap 编辑器样式 ========== */
+.tiptap {
+  outline: none;
+  min-height: 300px;
+  padding: var(--space-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+/* 占位符 */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+  height: 0;
+}
+
+/* ===== 标题层级 ===== */
+.tiptap h1 {
+  font-family: var(--font-heading);
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tiptap h2 {
+  font-family: var(--font-heading);
+  font-size: 1.35em;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.3em;
+  margin-bottom: 0.4em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tiptap h3 {
+  font-family: var(--font-heading);
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.2em;
+  margin-bottom: 0.3em;
+}
+
+/* ===== 段落 ===== */
+.tiptap p {
+  margin-bottom: 0.6em;
+  line-height: 1.75;
+}
+
+/* ===== 列表 ===== */
+.tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-bottom: 0.6em;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-bottom: 0.6em;
+}
+
+.tiptap li {
+  margin-bottom: 0.25em;
+  line-height: 1.65;
+}
+
+.tiptap li > ul,
+.tiptap li > ol {
+  margin-top: 0.25em;
+  margin-bottom: 0;
+}
+
+.tiptap li > p {
+  margin-bottom: 0.15em;
+}
+
+/* ===== 代码块 ===== */
+.tiptap pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: 0.8em;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.tiptap pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* 行内代码 */
+.tiptap code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-accent-bg);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  color: var(--color-accent);
+}
+
+/* ===== 引用块 ===== */
+.tiptap blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: var(--space-md);
+  margin-bottom: 0.8em;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.tiptap blockquote p {
+  margin-bottom: 0.3em;
+}
+
+/* ===== 表格 ===== */
+.tiptap table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+}
+
+.tiptap table th,
+.tiptap table td {
+  border: 1px solid var(--color-border);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.tiptap table th {
+  background: var(--color-bg);
+  font-weight: 600;
+}
+
+.tiptap table tr:hover {
+  background: var(--color-accent-bg);
+}
+
+/* ===== 分割线 ===== */
+.tiptap hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 1.5em 0;
+}
+
+/* ===== 链接 ===== */
+.tiptap a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tiptap a:hover {
+  opacity: 0.8;
+}
+
+/* ========== AI 思考加载动画（与 docs/thinking-loader-demo.html 规格一致） ========== */
+.thinking-loading {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+/* 圆点容器：行内排列，与"正在思考"文字保持 4px 间距 */
+.thinking-dots {
+  display: inline-flex;
+}
+/* 省略号圆点：直径 6px，颜色随主题次要文字色 */
+.thinking-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  opacity: 0.3;
+  /* 单周期 1.4s，fill-mode both 保证首帧即 0.3 避免闪烁；
+     循环动画仅用 opacity（合成器属性，移动端零重绘），transform 禁止用于循环动画 */
+  animation: thinking-dot-blink 1.4s ease-in-out infinite both;
+}
+@keyframes thinking-dot-blink {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+/* 三个点依次延迟 0.2s：0s / 0.2s / 0.4s */
+.thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+/* 减少动效偏好：跳过动画，静态显示三个圆点 */
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dot { animation: none; opacity: 0.6; }
+}
+
+/* ========== Markdown 预览区排版 ========== */
+.md-prose {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-text);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.md-prose h1,
+.md-prose h2,
+.md-prose h3,
+.md-prose h4,
+.md-prose h5,
+.md-prose h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+
+.md-prose h1 { font-size: 1.7em; padding-bottom: 0.3em; border-bottom: 1px solid var(--color-border); }
+.md-prose h2 { font-size: 1.35em; padding-bottom: 0.2em; border-bottom: 1px solid var(--color-border); }
+.md-prose h3 { font-size: 1.15em; }
+.md-prose h4 { font-size: 1.05em; }
+
+.md-prose p {
+  margin-bottom: 0.75em;
+  line-height: 1.75;
+}
+
+.md-prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.md-prose a:hover { opacity: 0.8; }
+
+.md-prose strong { font-weight: 600; }
+.md-prose em { font-style: italic; }
+.md-prose del { text-decoration: line-through; color: var(--color-text-tertiary); }
+
+.md-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+.md-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+.md-prose li {
+  margin-bottom: 0.25em;
+  line-height: 1.65;
+}
+.md-prose li > ul,
+.md-prose li > ol {
+  margin-top: 0.25em;
+  margin-bottom: 0;
+}
+
+/* 行内代码 */
+.md-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-accent-bg);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  color: var(--color-accent);
+}
+
+/* 代码块 */
+.md-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: 0.8em;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.md-prose pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ========== 数学公式（KaTeX） ========== */
+/* 块级公式 $$...$$：窄屏/长公式时横向滚动，避免撑破气泡 */
+.md-prose .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0.1em;
+}
+/* 行内公式 $...$ 与正文基线对齐 */
+.md-prose .katex {
+  font-size: 1.05em;
+}
+/* 流式渲染时公式可能未闭合（如只出现 $$），临时按普通文本展示 */
+.md-prose .katex-error {
+  color: var(--color-danger);
+}
+
+/* 引用块 */
+.md-prose blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: var(--space-md);
+  margin-bottom: 0.8em;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+.md-prose blockquote p { margin-bottom: 0.3em; }
+
+/* 表格 */
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.8em;
+  font-size: 0.9em;
+}
+.md-prose th,
+.md-prose td {
+  border: 1px solid var(--color-border);
+  padding: 8px 12px;
+  text-align: left;
+}
+.md-prose th {
+  background: var(--color-bg);
+  font-weight: 600;
+}
+.md-prose tr:hover { background: var(--color-accent-bg); }
+
+/* 分割线 */
+.md-prose hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 1.5em 0;
+}
+
+/* 图片 */
+.md-prose img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  margin: 0.5em 0;
+}
+
+/* 任务列表 (GFM) */
+.md-prose input[type="checkbox"] {
+  margin-right: 0.5em;
+  accent-color: var(--color-accent);
+}
+
+/* ========== 动画 ========== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+/* ========== AI 消息淡入动画 ========== */
+@keyframes aiMsgFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ai-msg-enter {
+  animation: aiMsgFadeIn 0.25s ease-out both;
+}

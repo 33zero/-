@@ -1,0 +1,48 @@
+# ChromaDB 配置
+chroma:
+  # 持久化存储路径
+  persist_directory: "data/chroma"
+  
+  # 集合配置
+  collections:
+    rag: "rag_collection"         # 知识库文档向量集合
+    notes: "notes_collection"     # 笔记向量集合
+  
+  # 文本切片参数
+  text_splitter:
+    chunk_size: 1024
+    chunk_overlap: 150
+    # 相邻片段 embedding 余弦相似度阈值，超过此值自动合并
+    merge_similarity_threshold: 0.85
+  
+  # 混合检索（向量召回 + BM25 字面召回，RRF 融合）
+  # 实现在 app/rag/bm25_index.py，接线在 app/rag/vector_store.py
+  hybrid:
+    # 总开关。false = 退回纯向量检索，行为与引入 BM25 之前完全一致
+    # （BM25 出问题时可秒退，不必回滚代码，改完重启后端即可）
+    enable: false
+    # 中文分词器：jieba（精度高，需 pip install jieba）
+    #             bigram（零依赖，ASCII 整词 + CJK 二元组）
+    # 注意：当前实现是"jieba 装了就用 jieba，ImportError 时自动降级 bigram"，
+    # 此键为后续显式指定预留，改它不会改变当前行为
+    tokenizer: "jieba"
+    # RRF 平滑常数：越大越弱化头部排名优势
+    rrf_k: 60
+    # 两路权重（RRF 下仍按名次计分，权重用于调节某一路的整体话语权）
+    vector_weight: 1.0
+    bm25_weight: 1.0
+    # 单通道召回候选数（融合前的候选池大小；语料小于此值时按实际条数）
+    fetch_k: 20
+    # 笔记按 note_id 聚合：一篇笔记只保留最高分片段（笔记是切片入库的）
+    notes_aggregate: true
+
+  # 支持的文件类型
+  supported_file_types:
+    - "application/pdf"
+    - "text/markdown"
+    - "text/plain"
+  
+  # 重排序模型
+  reranker:
+    model_name: "BAAI/bge-reranker-v2-m3"
+    top_k: 3

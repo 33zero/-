@@ -1,0 +1,2152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Agentic RAG 企业知识库平台作品展示：混合检索、LangGraph 编排、可追溯回答与策略评测。">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>知序 · Agentic RAG 企业知识库</title>
+  <style>
+    :root {
+      --ink: #14211d;
+      --ink-soft: #42504b;
+      --paper: #f4f5ef;
+      --paper-deep: #e8ebe2;
+      --panel: #fcfcf8;
+      --line: #cfd5ca;
+      --line-dark: #9ca79e;
+      --teal: #096b5b;
+      --teal-soft: #d9eee8;
+      --blue: #2457d6;
+      --blue-soft: #e6ecff;
+      --amber: #dc8e24;
+      --amber-soft: #fbedd2;
+      --coral: #c95f4a;
+      --white: #ffffff;
+      --shadow: 0 24px 70px rgba(19, 40, 32, 0.14);
+      --radius: 8px;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(20, 33, 29, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 33, 29, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 32px 32px;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(20, 33, 29, 0.13);
+      background: rgba(244, 245, 239, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: max-content;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      color: var(--white);
+      background: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      right: 4px;
+      bottom: 4px;
+      border-radius: 50%;
+      background: #65d8bc;
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .brand-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      line-height: 1;
+    }
+
+    .brand-copy strong {
+      font-size: 17px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-copy span {
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-left: auto;
+    }
+
+    .nav-links a {
+      color: var(--ink-soft);
+      font-size: 13px;
+      transition: color 160ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .icon-link,
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      padding: 0 16px;
+      color: var(--white);
+      background: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .icon-link:hover,
+    .button:hover {
+      transform: translateY(-1px);
+      background: #24362f;
+    }
+
+    .icon-link svg,
+    .button svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+    }
+
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      padding: 54px 0 62px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(520px, 1fr);
+      align-items: center;
+      gap: clamp(42px, 5vw, 72px);
+    }
+
+    .hero-copy {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--teal);
+    }
+
+    .hero h1 {
+      max-width: 620px;
+      margin: 20px 0 20px;
+      font-size: clamp(46px, 4.5vw, 60px);
+      line-height: 0.98;
+      letter-spacing: 0;
+      font-weight: 760;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--teal);
+    }
+
+    .hero-lead {
+      max-width: 580px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .button.secondary {
+      color: var(--ink);
+      background: transparent;
+      border-color: var(--line-dark);
+    }
+
+    .button.secondary:hover {
+      background: var(--white);
+    }
+
+    .hero-stack {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 28px;
+      color: #5b6762;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-stack span {
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      background: rgba(252, 252, 248, 0.7);
+    }
+
+    .product-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .product-wrap::before {
+      content: "LIVE WORKSPACE / 01";
+      position: absolute;
+      top: -28px;
+      right: 0;
+      color: #69756f;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    .product-window {
+      width: 100%;
+      min-height: 560px;
+      border: 1px solid #aeb8b0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .window-bar {
+      height: 39px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 14px;
+      border-bottom: 1px solid #dfe3dc;
+      background: #eceee8;
+    }
+
+    .traffic {
+      display: flex;
+      gap: 6px;
+    }
+
+    .traffic span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bdc4bc;
+    }
+
+    .traffic span:first-child {
+      background: #db826e;
+    }
+
+    .traffic span:nth-child(2) {
+      background: #dfb35e;
+    }
+
+    .traffic span:last-child {
+      background: #70b69d;
+    }
+
+    .window-title {
+      color: #6a756f;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .window-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #52615a;
+      font-size: 10px;
+    }
+
+    .window-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #28a985;
+    }
+
+    .app-layout {
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+    }
+
+    .app-sidebar {
+      padding: 19px 12px;
+      border-right: 1px solid #e1e5df;
+      background: #f6f7f2;
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 7px 24px;
+      color: #25352e;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .app-logo-i {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      color: var(--white);
+      background: var(--teal);
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .side-label {
+      margin: 20px 8px 8px;
+      color: #9aa39d;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 33px;
+      margin-bottom: 3px;
+      padding: 0 9px;
+      border-radius: 4px;
+      color: #69756f;
+      font-size: 10px;
+    }
+
+    .side-item svg {
+      width: 13px;
+      height: 13px;
+      stroke-width: 1.8;
+    }
+
+    .side-item.active {
+      color: #145a4e;
+      background: #dcece6;
+      font-weight: 650;
+    }
+
+    .app-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fbfcf8;
+    }
+
+    .app-head {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 19px;
+      border-bottom: 1px solid #e5e8e2;
+    }
+
+    .app-head strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .app-head small {
+      display: block;
+      margin-top: 3px;
+      color: #909a94;
+      font-size: 8px;
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border: 1px solid #c9d8d2;
+      border-radius: 999px;
+      color: #2d6e60;
+      background: #eff8f5;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .agent-pill i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #28a985;
+    }
+
+    .chat-area {
+      min-height: 0;
+      flex: 1;
+      padding: 20px;
+    }
+
+    .user-bubble {
+      width: fit-content;
+      max-width: 84%;
+      margin-left: auto;
+      padding: 10px 13px;
+      border-radius: 6px 6px 2px 6px;
+      color: #24413a;
+      background: #e5f2ed;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .answer {
+      max-width: 92%;
+      margin-top: 18px;
+    }
+
+    .answer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: #849089;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .answer-avatar {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      color: white;
+      background: var(--ink);
+      font-size: 8px;
+    }
+
+    .answer-text {
+      padding: 13px 14px;
+      border: 1px solid #e1e5df;
+      border-radius: 2px 7px 7px 7px;
+      color: #394842;
+      background: var(--white);
+      font-size: 10px;
+      line-height: 1.72;
+    }
+
+    .answer-text strong {
+      color: #143c32;
+    }
+
+    .answer-text ul {
+      margin: 8px 0 0;
+      padding-left: 16px;
+    }
+
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .source-chip {
+      padding: 4px 6px;
+      border: 1px solid #dce2db;
+      border-radius: 3px;
+      color: #6a756f;
+      background: #f7f8f4;
+      font-family: var(--mono);
+      font-size: 7px;
+    }
+
+    .agent-trace {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 14px;
+    }
+
+    .trace-step {
+      position: relative;
+      padding: 7px 7px 7px 18px;
+      border: 1px solid #e2e6e0;
+      color: #68746d;
+      background: #f8f9f5;
+      font-family: var(--mono);
+      font-size: 7px;
+    }
+
+    .trace-step::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #36a988;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 20px 19px;
+      padding: 9px 10px 9px 12px;
+      border: 1px solid #d5dcd5;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .composer span {
+      flex: 1;
+      color: #a1a9a4;
+      font-size: 9px;
+    }
+
+    .send {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 4px;
+      color: white;
+      background: var(--teal);
+    }
+
+    .send svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .metrics-strip {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(252, 252, 248, 0.64);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .metric {
+      min-height: 132px;
+      padding: 25px 28px;
+      border-right: 1px solid var(--line);
+    }
+
+    .metric:first-child {
+      border-left: 1px solid var(--line);
+    }
+
+    .metric strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 10px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 5px;
+      color: #909a94;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    section {
+      padding: 104px 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+      gap: 56px;
+      align-items: end;
+      margin-bottom: 52px;
+    }
+
+    .kicker {
+      margin-bottom: 13px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      max-width: 700px;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .section-intro {
+      max-width: 550px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .problem {
+      min-height: 270px;
+      padding: 28px 30px 32px;
+      border-right: 1px solid var(--line-dark);
+    }
+
+    .problem:last-child {
+      border-right: 0;
+    }
+
+    .problem-no {
+      color: #75817b;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .problem h3 {
+      margin: 56px 0 12px;
+      font-size: 21px;
+      line-height: 1.3;
+    }
+
+    .problem p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .problem:nth-child(2) h3 {
+      color: var(--blue);
+    }
+
+    .problem:nth-child(3) h3 {
+      color: #a15f11;
+    }
+
+    .pipeline-section {
+      color: #edf3ef;
+      background: #16241f;
+    }
+
+    .pipeline-section .kicker {
+      color: #78d6bd;
+    }
+
+    .pipeline-section .section-intro {
+      color: #adbaB4;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 62px;
+    }
+
+    .pipe-node {
+      min-height: 174px;
+      position: relative;
+      padding: 19px;
+      border: 1px solid #43514b;
+      background: #1c2c26;
+    }
+
+    .pipe-node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      z-index: 2;
+      right: -17px;
+      top: 74px;
+      width: 24px;
+      color: #7c8a83;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .pipe-node.highlight {
+      border-color: #5b9c88;
+      background: #203b32;
+    }
+
+    .pipe-index {
+      color: #6b7e75;
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .pipe-node h3 {
+      margin: 25px 0 9px;
+      color: #f4f8f5;
+      font-size: 15px;
+    }
+
+    .pipe-node p {
+      margin: 0;
+      color: #93a39b;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .loop-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .loop {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 17px;
+      border: 1px solid #43514b;
+      color: #aebbb4;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .loop svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+      color: #e5a34a;
+    }
+
+    .loop strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #f0f4f1;
+      font-size: 12px;
+    }
+
+    .implementation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 64px;
+      align-items: start;
+    }
+
+    .impl-copy {
+      position: sticky;
+      top: 104px;
+    }
+
+    .impl-copy h2 {
+      margin-bottom: 22px;
+    }
+
+    .impl-copy p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+
+    .decision-list {
+      margin-top: 32px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .decision {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 18px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .decision span {
+      color: #74807a;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+
+    .decision p {
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .console {
+      overflow: hidden;
+      border: 1px solid #aeb8b0;
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(20, 33, 29, 0.09);
+    }
+
+    .console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #d9ded8;
+      background: #eceee8;
+    }
+
+    .console-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #607069;
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .console-title svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid #cad1ca;
+      border-radius: 5px;
+      background: #f8f9f5;
+    }
+
+    .tab {
+      min-height: 27px;
+      border: 0;
+      border-radius: 3px;
+      padding: 0 9px;
+      color: #6b766f;
+      background: transparent;
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      color: #f7faf8;
+      background: var(--ink);
+    }
+
+    .console-body {
+      min-height: 475px;
+    }
+
+    .panel {
+      display: none;
+      min-height: 475px;
+      padding: 22px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .query-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      border: 1px solid #dde2dc;
+      border-radius: 5px;
+      background: white;
+      color: #405049;
+      font-size: 11px;
+    }
+
+    .query-line code {
+      color: #95a09a;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .result-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) 62px;
+      gap: 11px;
+      align-items: start;
+      padding: 15px 0;
+      border-bottom: 1px solid #e3e7e1;
+    }
+
+    .rank {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #cbd8d1;
+      color: #2c6a5b;
+      background: #eef6f2;
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .result-copy strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 10px;
+    }
+
+    .result-copy p {
+      margin: 0;
+      color: #6a756f;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .score {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 9px;
+      text-align: right;
+    }
+
+    .stage-bars {
+      margin-top: 23px;
+      padding-top: 18px;
+      border-top: 1px solid #d9ded8;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 36px;
+      gap: 9px;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #75817a;
+      font-size: 8px;
+    }
+
+    .bar {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e8ebe5;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--teal);
+    }
+
+    .stage-row:nth-child(2) .bar span {
+      background: var(--blue);
+    }
+
+    .stage-row:nth-child(3) .bar span {
+      background: var(--amber);
+    }
+
+    .eval-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .eval-score {
+      font-family: var(--mono);
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .eval-score small {
+      color: #9ba49f;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .eval-badge {
+      padding: 6px 8px;
+      border: 1px solid #bcd7cd;
+      color: #2b6f5e;
+      background: #eef8f4;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .eval-cell {
+      padding: 15px;
+      border: 1px solid #dfe3dd;
+      background: #f9faf6;
+    }
+
+    .eval-cell span {
+      color: #7b8680;
+      font-size: 9px;
+    }
+
+    .eval-cell strong {
+      display: block;
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: 22px;
+    }
+
+    .eval-chart {
+      min-height: 105px;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      margin-top: 19px;
+      padding: 14px 15px 0;
+      border-bottom: 1px solid #cfd6cf;
+      background: repeating-linear-gradient(to top, transparent 0 25px, #e6e9e3 25px 26px);
+    }
+
+    .eval-chart span {
+      flex: 1;
+      min-width: 10px;
+      border-radius: 2px 2px 0 0;
+      background: var(--blue);
+    }
+
+    .eval-chart span:nth-child(2n) {
+      background: var(--teal);
+    }
+
+    .proof-section {
+      border-top: 1px solid var(--line);
+      background: #eef0e9;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 58px;
+      align-items: start;
+    }
+
+    .proof-copy h2 {
+      margin-bottom: 20px;
+    }
+
+    .proof-copy > p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+
+    .evidence-list {
+      margin-top: 28px;
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .evidence {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 11px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .evidence svg {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      color: var(--teal);
+    }
+
+    .evidence strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
+    .evidence p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .agent-card {
+      border: 1px solid var(--ink);
+      background: #f8f9f4;
+    }
+
+    .agent-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 19px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .agent-card-head strong {
+      font-size: 13px;
+    }
+
+    .agent-card-head span {
+      color: #7b8680;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .agent-log {
+      padding: 12px 19px 20px;
+    }
+
+    .agent-row {
+      display: grid;
+      grid-template-columns: 47px 1fr;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .agent-row:last-child {
+      border-bottom: 0;
+    }
+
+    .agent-time {
+      color: #8c9690;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .agent-row strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .agent-row p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .boundary {
+      margin-top: 20px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--amber);
+      color: #626e67;
+      background: var(--amber-soft);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .footer {
+      padding: 58px 0 34px;
+      color: #dce4df;
+      background: #101a17;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 44px;
+    }
+
+    .footer h2 {
+      max-width: 740px;
+      color: #f3f7f4;
+      font-size: clamp(34px, 5vw, 66px);
+    }
+
+    .footer .button {
+      flex: 0 0 auto;
+      border-color: #d2ddd7;
+      color: #101a17;
+      background: #d8eee6;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 22px;
+      border-top: 1px solid #33403b;
+      color: #84928b;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.03em;
+    }
+
+    .footer-bottom a:hover {
+      color: #d8eee6;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 620ms ease, transform 620ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .icon-link,
+      .button {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 58px;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-copy {
+        max-width: 760px;
+      }
+
+      .product-wrap {
+        width: min(720px, 100%);
+        margin: 0 auto;
+      }
+
+      .implementation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .impl-copy {
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        width: min(100% - 30px, 720px);
+      }
+
+      .nav {
+        min-height: 62px;
+      }
+
+      .nav .icon-link {
+        min-height: 36px;
+        padding: 0 12px;
+      }
+
+      .brand-copy span {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+
+      .hero h1 {
+        font-size: clamp(40px, 8vw, 64px);
+      }
+
+      .hero-copy,
+      .product-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .product-window {
+        max-width: 100%;
+        min-height: 520px;
+      }
+
+      .app-layout {
+        grid-template-columns: 112px minmax(0, 1fr);
+      }
+
+      .app-sidebar {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      section {
+        padding: 78px 0;
+      }
+
+      .section-head {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-bottom: 38px;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metric:nth-child(2) {
+        border-right: 0;
+      }
+
+      .metric:nth-child(-n+2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .problem-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .problem {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line-dark);
+      }
+
+      .problem:last-child {
+        border-bottom: 0;
+      }
+
+      .problem h3 {
+        margin-top: 30px;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .pipe-node {
+        min-height: 128px;
+      }
+
+      .pipe-node:not(:last-child)::after {
+        content: "↓";
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: -19px;
+      }
+
+      .loop-row,
+      .proof-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 22px, 520px);
+      }
+
+      .brand-copy strong {
+        font-size: 15px;
+      }
+
+      .nav .icon-link {
+        width: auto;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .hero h1 {
+        font-size: clamp(32px, 9.8vw, 40px);
+        line-height: 1.02;
+      }
+
+      .hero-lead {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+
+      .product-window {
+        min-height: 490px;
+      }
+
+      .window-title {
+        display: none;
+      }
+
+      .app-layout {
+        min-height: 450px;
+        grid-template-columns: 1fr;
+      }
+
+      .app-sidebar {
+        display: none;
+      }
+
+      .chat-area {
+        padding: 16px 13px;
+      }
+
+      .app-head > div:first-child,
+      .user-bubble,
+      .answer-text,
+      .app-head small {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .agent-pill {
+        flex: 0 0 auto;
+      }
+
+      .answer {
+        max-width: 100%;
+      }
+
+      .agent-trace {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .composer {
+        margin: 0 13px 14px;
+      }
+
+      .metric {
+        min-height: 112px;
+        padding: 20px;
+      }
+
+      .metric strong {
+        font-size: 29px;
+      }
+
+      .problem {
+        padding: 25px 20px;
+      }
+
+      .implementation-grid {
+        gap: 38px;
+      }
+
+      .decision {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .console-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .tabs {
+        width: 100%;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 0 4px;
+      }
+
+      .panel {
+        padding: 15px;
+      }
+
+      .result-item {
+        grid-template-columns: 30px minmax(0, 1fr);
+      }
+
+      .score {
+        display: none;
+      }
+
+      .eval-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="知序 Agentic RAG 首页">
+        <span class="brand-mark">ZX</span>
+        <span class="brand-copy">
+          <strong>知序</strong>
+          <span>Agentic RAG</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#problem">问题</a>
+        <a href="#pipeline">核心链路</a>
+        <a href="#implementation">工程实现</a>
+        <a href="#evidence">结果验证</a>
+      </nav>
+      <a class="icon-link" id="header-source" href="#source-note">
+        <i data-lucide="info"></i>
+        项目说明
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Enterprise Knowledge Intelligence</div>
+          <h1>让企业知识，<span>变成可验证的答案。</span></h1>
+          <p class="hero-lead">
+            一套面向企业文档的 Agentic RAG 平台：从混合召回、重排与 Query 改写到 LangGraph 状态编排，
+            每个回答都能回溯资料来源，每次优化都能用评测数据比较。
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#pipeline">
+              查看核心链路
+              <i data-lucide="arrow-down-right"></i>
+            </a>
+            <a class="button secondary" id="hero-source" href="#source-note">
+              项目说明
+              <i data-lucide="info"></i>
+            </a>
+          </div>
+          <div class="hero-stack" aria-label="技术栈">
+            <span>FASTAPI</span>
+            <span>LANGGRAPH</span>
+            <span>PGVECTOR</span>
+            <span>MYSQL</span>
+            <span>VUE 3</span>
+          </div>
+        </div>
+
+        <div class="product-wrap" aria-label="企业知识库问答界面示意">
+          <div class="product-window">
+            <div class="window-bar">
+              <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="window-title">KNOWLEDGE OPERATIONS / AGENTIC QA</div>
+              <div class="window-status">服务在线</div>
+            </div>
+            <div class="app-layout">
+              <aside class="app-sidebar">
+                <div class="app-logo">
+                  <span class="app-logo-i">ZX</span>
+                  企业知识库
+                </div>
+                <div class="side-label">Workspace</div>
+                <div class="side-item"><i data-lucide="layout-grid"></i>系统首页</div>
+                <div class="side-item active"><i data-lucide="message-square-text"></i>问答测试</div>
+                <div class="side-item"><i data-lucide="library"></i>知识文档</div>
+                <div class="side-label">Operations</div>
+                <div class="side-item"><i data-lucide="search-check"></i>召回调试</div>
+                <div class="side-item"><i data-lucide="workflow"></i>Agent 运行</div>
+                <div class="side-item"><i data-lucide="chart-no-axes-combined"></i>效果评测</div>
+              </aside>
+              <div class="app-main">
+                <div class="app-head">
+                  <div>
+                    <strong>售后知识助手</strong>
+                    <small>知识库：产品手册 · 售后 FAQ · 企业制度</small>
+                  </div>
+                  <div class="agent-pill"><i></i>Agentic RAG</div>
+                </div>
+                <div class="chat-area">
+                  <div class="user-bubble">GTE-3000Pro 最多支持多少个采集点位？质保期是多久？</div>
+                  <div class="answer">
+                    <div class="answer-meta">
+                      <span class="answer-avatar">AI</span>
+                      <span>基于 3 条资料生成 · 已通过支撑校验</span>
+                    </div>
+                    <div class="answer-text">
+                      <strong>GTE-3000Pro 最多支持 256 个采集点位，整机质保期为 2 年。</strong>
+                      <ul>
+                        <li>点位上限适用于标准固件，扩展模块不额外增加授权点位。</li>
+                        <li>质保从设备激活日起计算，耗材不在整机质保范围内。</li>
+                      </ul>
+                    </div>
+                    <div class="source-row">
+                      <span class="source-chip">#1 产品技术手册 · p.18</span>
+                      <span class="source-chip">#2 售后 FAQ · 质保条款</span>
+                      <span class="source-chip">#3 型号对比表</span>
+                    </div>
+                  </div>
+                  <div class="agent-trace" aria-label="Agent 执行轨迹">
+                    <div class="trace-step">Query 改写</div>
+                    <div class="trace-step">混合召回</div>
+                    <div class="trace-step">相关性校验</div>
+                    <div class="trace-step">答案支撑校验</div>
+                  </div>
+                </div>
+                <div class="composer">
+                  <span>继续追问企业知识库...</span>
+                  <button class="send" type="button" aria-label="发送问题">
+                    <i data-lucide="arrow-up"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="metrics-strip" aria-label="项目数据快照">
+      <div class="shell metrics">
+        <div class="metric">
+          <strong>03</strong>
+          <span>企业知识库</span>
+          <small>KNOWLEDGE BASES</small>
+        </div>
+        <div class="metric">
+          <strong>11</strong>
+          <span>业务文档</span>
+          <small>DOCUMENTS</small>
+        </div>
+        <div class="metric">
+          <strong>121</strong>
+          <span>可检索知识片段</span>
+          <small>SEARCHABLE CHUNKS</small>
+        </div>
+        <div class="metric">
+          <strong>97</strong>
+          <span>Agent 执行步骤</span>
+          <small>TRACEABLE STEPS</small>
+        </div>
+      </div>
+    </div>
+
+    <section id="problem">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">01 / Why It Matters</div>
+            <h2>企业问答的难点，不是“接一个模型”。</h2>
+          </div>
+          <p class="section-intro">
+            真正要解决的是检索是否命中、答案是否有依据、链路失败时能否自动纠正，以及每次改动是否真的让效果变好。
+          </p>
+        </div>
+        <div class="problem-grid reveal">
+          <article class="problem">
+            <div class="problem-no">A / RECALL</div>
+            <h3>单一检索容易漏掉关键资料</h3>
+            <p>产品型号、错误码和制度条款既需要语义理解，也依赖精确关键词。平台用向量检索与 BM25 并行召回，再通过 RRF 与重排收敛结果。</p>
+          </article>
+          <article class="problem">
+            <div class="problem-no">B / RELIABILITY</div>
+            <h3>答案生成失败后不能只会重试</h3>
+            <p>相关性校验失败时改写 Query，答案支撑校验失败时重新生成；业务上限和兜底话术防止 Agent 在异常路径里无限循环。</p>
+          </article>
+          <article class="problem">
+            <div class="problem-no">C / EVALUATION</div>
+            <h3>“感觉更准”不能证明优化有效</h3>
+            <p>用评测集批量比较不同检索策略，以答案相关性、忠实度、上下文精度和召回率形成可回看的报告。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pipeline-section" id="pipeline">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">02 / Agentic Retrieval Loop</div>
+            <h2>检索不是一步，是一条可回退的状态链。</h2>
+          </div>
+          <p class="section-intro">
+            LangGraph 负责节点编排与条件跳转，业务服务负责数据库、召回和流式输出。每个节点都写入执行记录，前端实时显示当前阶段、重试原因与引用来源。
+          </p>
+        </div>
+
+        <div class="pipeline reveal">
+          <article class="pipe-node">
+            <div class="pipe-index">01</div>
+            <h3>Query 改写</h3>
+            <p>多轮指代消解、多查询扩展与 HyDE，让问题更适合检索。</p>
+          </article>
+          <article class="pipe-node">
+            <div class="pipe-index">02</div>
+            <h3>混合召回</h3>
+            <p>PGVector 语义召回与 MySQL BM25 关键词召回并行执行。</p>
+          </article>
+          <article class="pipe-node">
+            <div class="pipe-index">03</div>
+            <h3>融合与重排</h3>
+            <p>RRF 合并多份榜单，Reranker 按问题与片段相关性重新排序。</p>
+          </article>
+          <article class="pipe-node highlight">
+            <div class="pipe-index">04</div>
+            <h3>相关性与生成</h3>
+            <p>模型判断资料是否足够，通过后生成带引用的结构化回答。</p>
+          </article>
+          <article class="pipe-node">
+            <div class="pipe-index">05</div>
+            <h3>支撑校验</h3>
+            <p>检查答案是否完全由召回资料支撑，失败则重新生成或兜底。</p>
+          </article>
+        </div>
+
+        <div class="loop-row reveal">
+          <div class="loop">
+            <i data-lucide="refresh-cw"></i>
+            <div>
+              <strong>召回不相关 → 回到 Query 改写</strong>
+              最多改写重试 3 次，避免在错误问题上重复消耗模型调用。
+            </div>
+          </div>
+          <div class="loop">
+            <i data-lucide="shield-check"></i>
+            <div>
+              <strong>答案无支撑 → 回到生成</strong>
+              最多重新生成 2 次，超过上限明确返回“知识库未找到”，不拼接无依据内容。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="implementation">
+      <div class="shell implementation-grid">
+        <div class="impl-copy reveal">
+          <div class="kicker">03 / Engineering Decisions</div>
+          <h2>把模型能力放进可测试、可观测的工程边界。</h2>
+          <p>
+            业务数据、向量索引、模型配置与检索策略彼此解耦。问答入口只负责会话和 SSE，检索服务负责召回管线，状态图只负责决定下一步去哪里。
+          </p>
+          <div class="decision-list">
+            <div class="decision">
+              <span>DATA LAYER</span>
+              <p>MySQL 保存知识库、文档、片段、策略与运行记录；PostgreSQL + pgvector 只承担向量近邻检索。</p>
+            </div>
+            <div class="decision">
+              <span>RETRIEVAL</span>
+              <p>每路召回结果保留自己的分数量纲，避免把 BM25、余弦相似度和 RRF 名次分直接混用。</p>
+            </div>
+            <div class="decision">
+              <span>ORCHESTRATION</span>
+              <p>LangGraph 用 TypedDict 传递状态，节点只返回增量字段；数据库写入通过回调注入，便于脱离服务单测。</p>
+            </div>
+            <div class="decision">
+              <span>STREAMING</span>
+              <p>前端按事件类型处理 reference、progress、agent、delta 与 done，等待阶段也能看到真实执行进度。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="console reveal">
+          <div class="console-head">
+            <div class="console-title"><i data-lucide="panels-top-left"></i>工程界面示意</div>
+            <div class="tabs" role="tablist" aria-label="工程界面切换">
+              <button class="tab active" type="button" data-panel="retrieval" role="tab" aria-selected="true">召回调试</button>
+              <button class="tab" type="button" data-panel="agent" role="tab" aria-selected="false">Agent 轨迹</button>
+              <button class="tab" type="button" data-panel="eval" role="tab" aria-selected="false">策略评测</button>
+            </div>
+          </div>
+          <div class="console-body">
+            <div class="panel active" id="panel-retrieval">
+              <div class="query-line">
+                <i data-lucide="search"></i>
+                <span>GTE-3000Pro 支持多少个采集点位？</span>
+                <code>HYBRID / RERANK</code>
+              </div>
+              <div class="result-item">
+                <div class="rank">01</div>
+                <div class="result-copy">
+                  <strong>产品技术手册 / GTE-3000Pro 规格</strong>
+                  <p>最多支持 256 个采集点位，标准固件已包含全部点位授权...</p>
+                </div>
+                <div class="score">0.842</div>
+              </div>
+              <div class="result-item">
+                <div class="rank">02</div>
+                <div class="result-copy">
+                  <strong>型号对比表 / 处理器与容量</strong>
+                  <p>三个型号的处理器、接口、无线能力与最大点位均有差异...</p>
+                </div>
+                <div class="score">0.771</div>
+              </div>
+              <div class="result-item">
+                <div class="rank">03</div>
+                <div class="result-copy">
+                  <strong>客户常见问题 / 设备扩展</strong>
+                  <p>扩展模块用于现场接口扩展，不额外增加平台授权点位...</p>
+                </div>
+                <div class="score">0.634</div>
+              </div>
+              <div class="stage-bars">
+                <div class="stage-row">
+                  <span>向量召回</span>
+                  <div class="bar"><span style="width: 82%"></span></div>
+                  <span>18ms</span>
+                </div>
+                <div class="stage-row">
+                  <span>BM25</span>
+                  <div class="bar"><span style="width: 61%"></span></div>
+                  <span>7ms</span>
+                </div>
+                <div class="stage-row">
+                  <span>重排</span>
+                  <div class="bar"><span style="width: 93%"></span></div>
+                  <span>64ms</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-agent">
+              <div class="query-line">
+                <i data-lucide="workflow"></i>
+                <span>Run #A-017 · 8 个节点 · 2 次检索 · 1 次改写</span>
+                <code>FINISHED</code>
+              </div>
+              <div class="result-item">
+                <div class="rank">01</div>
+                <div class="result-copy">
+                  <strong>准备检索问题</strong>
+                  <p>结合会话历史消解“它”的指代对象，得到完整检索问题。</p>
+                </div>
+                <div class="score">DONE</div>
+              </div>
+              <div class="result-item">
+                <div class="rank">02</div>
+                <div class="result-copy">
+                  <strong>判断召回是否相关</strong>
+                  <p>首轮资料未覆盖“质保期”，判定不相关并进入改写分支。</p>
+                </div>
+                <div class="score">RETRY</div>
+              </div>
+              <div class="result-item">
+                <div class="rank">03</div>
+                <div class="result-copy">
+                  <strong>生成答案与支撑校验</strong>
+                  <p>答案中的点位与质保信息均能在召回片段中找到依据。</p>
+                </div>
+                <div class="score">PASS</div>
+              </div>
+              <div class="stage-bars">
+                <div class="stage-row">
+                  <span>执行步数</span>
+                  <div class="bar"><span style="width: 80%"></span></div>
+                  <span>8/10</span>
+                </div>
+                <div class="stage-row">
+                  <span>检索次数</span>
+                  <div class="bar"><span style="width: 66%"></span></div>
+                  <span>2/3</span>
+                </div>
+                <div class="stage-row">
+                  <span>重新生成</span>
+                  <div class="bar"><span style="width: 50%"></span></div>
+                  <span>0/2</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-eval">
+              <div class="eval-top">
+                <div>
+                  <div class="eval-score">0.86 <small>overall</small></div>
+                </div>
+                <div class="eval-badge">STRATEGY B + RERANK</div>
+              </div>
+              <div class="eval-grid">
+                <div class="eval-cell"><span>答案相关性</span><strong>0.91</strong></div>
+                <div class="eval-cell"><span>答案忠实度</span><strong>0.88</strong></div>
+                <div class="eval-cell"><span>上下文精度</span><strong>0.83</strong></div>
+                <div class="eval-cell"><span>上下文召回率</span><strong>0.82</strong></div>
+              </div>
+              <div class="eval-chart" aria-label="策略得分趋势示意">
+                <span style="height: 42%"></span>
+                <span style="height: 53%"></span>
+                <span style="height: 49%"></span>
+                <span style="height: 66%"></span>
+                <span style="height: 73%"></span>
+                <span style="height: 69%"></span>
+                <span style="height: 86%"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-section" id="evidence">
+      <div class="shell proof-grid">
+        <div class="proof-copy reveal">
+          <div class="kicker">04 / Evidence & Boundaries</div>
+          <h2>有效，不靠一句“已经跑通”。</h2>
+          <p>
+            项目数据库中有真实处理过的文档、知识片段和 Agent 执行轨迹，可以现场演示完整链路。下面的工程证据只描述当前作品状态，不把它包装成未经证实的大规模生产数据。
+          </p>
+          <div class="evidence-list">
+            <div class="evidence">
+              <i data-lucide="check-circle-2"></i>
+              <div>
+                <strong>链路可运行</strong>
+                <p>登录、知识库、文档切片、混合检索、Agentic 问答、引用与反馈形成完整闭环。</p>
+              </div>
+            </div>
+            <div class="evidence">
+              <i data-lucide="database"></i>
+              <div>
+                <strong>有真实处理数据</strong>
+                <p>3 个知识库、11 篇文档、121 个业务片段和 110 条 PostgreSQL 向量记录。</p>
+              </div>
+            </div>
+            <div class="evidence">
+              <i data-lucide="list-tree"></i>
+              <div>
+                <strong>执行过程可追溯</strong>
+                <p>17 条 Agent 运行记录与 97 条步骤记录，能查看每轮检索、判断、重试与生成结果。</p>
+              </div>
+            </div>
+            <div class="evidence">
+              <i data-lucide="flask-conical"></i>
+              <div>
+                <strong>关键边界被测试</strong>
+                <p>针对分数尺度、策略预测、检索服务和 Agent 分支的测试，覆盖容易产生静默错误的核心逻辑。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="agent-card reveal">
+          <div class="agent-card-head">
+            <strong>Agent 协作实施记录</strong>
+            <span>CODEX / CLAUDE CODE</span>
+          </div>
+          <div class="agent-log">
+            <div class="agent-row">
+              <div class="agent-time">01 / MAP</div>
+              <div>
+                <strong>先读链路，再动代码</strong>
+                <p>定位 FastAPI 路由、Chat Service、检索服务与 LangGraph 节点之间的调用边界，避免只改表层接口。</p>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-time">02 / BUILD</div>
+              <div>
+                <strong>按模块实施并保持可追踪</strong>
+                <p>围绕混合召回、分数尺度、Agent 条件边和 SSE 事件逐步实现，让每一步都能回到具体文件和运行记录。</p>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-time">03 / TEST</div>
+              <div>
+                <strong>用测试和真实数据验证</strong>
+                <p>运行后端测试、数据库查询与实际问答流程；异常分支通过重试上限、兜底和日志暴露出来。</p>
+              </div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-time">04 / SHIP</div>
+              <div>
+                <strong>脱敏后整理作品</strong>
+                <p>公开版本移除数据库密码、模型密钥、用户密码和原始业务数据，只保留可复现的工程结构与演示材料。</p>
+              </div>
+            </div>
+          </div>
+          <div class="boundary">
+            项目边界：当前提供的是完整工程与本地可演示链路；公开页面不承载真实的模型 API Key、MySQL 和 pgvector 服务，因此在线页面展示架构、界面和实现，不冒充可直接商用的生产系统。
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="source-note">
+    <div class="shell">
+      <div class="footer-top">
+        <h2>想了解某条链路，我可以现场从代码走到运行结果。</h2>
+        <a class="button" id="footer-source" href="#evidence">
+          查看工程边界
+          <i data-lucide="shield-check"></i>
+        </a>
+      </div>
+      <div class="footer-bottom">
+        <span>AGENTIC RAG · ENTERPRISE KNOWLEDGE PLATFORM · 2026</span>
+        <a href="#top">返回顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-selected", "false");
+        });
+        document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        document.getElementById(`panel-${tab.dataset.panel}`).classList.add("active");
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
