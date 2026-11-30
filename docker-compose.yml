@@ -14,9 +14,9 @@ services:
     image: mysql:8.0
     container_name: raglearn-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-raglearn}
-      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: "${MYSQL_PASSWORD:-123456}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-raglearn}"
+      TZ: "Asia/Shanghai"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - mysql_data:/var/lib/mysql
@@ -47,12 +47,12 @@ services:
       - .env
     environment:
       # 覆盖 .env 中的 localhost 指向容器服务名
-      MYSQL_HOST: mysql
-      REDIS_HOST: redis
-      APP_ENV: ${APP_ENV:-development}
+      MYSQL_HOST: "mysql"
+      REDIS_HOST: "redis"
+      APP_ENV: "${APP_ENV:-development}"
       UVICORN_RELOAD: "false"
       # 生产提示: 前端同源反代无需 CORS，直连 8000 调试时才需要
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost}"
     volumes:
       - app_data:/app/data        # ChromaDB 向量库 + 上传文件（持久化）
       - app_logs:/app/logs        # 日志（持久化）
